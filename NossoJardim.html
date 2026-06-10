@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Nosso Jardim 🌷</title>
+<style>
+  :root {
+    --lilas: #B8A9D9;
+    --lilas-escuro: #7C6BA8;
+    --pessego: #FFD9C0;
+    --pessego-forte: #F4A77E;
+    --fundo: #FBF7F2;
+    --card: #FFFFFF;
+    --texto: #4A4458;
+    --texto-suave: #8B84A0;
+    --verde: #9CC5A1;
+    --verde-escuro: #5E8C62;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
+    background: var(--fundo);
+    color: var(--texto);
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 20px 18px 40px;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 { font-size: 24px; font-weight: 800; color: var(--lilas-escuro); text-align: center; margin-bottom: 2px; }
+  .sub { text-align: center; font-size: 14px; color: var(--texto-suave); margin-bottom: 20px; }
+
+  .jardim {
+    background: linear-gradient(180deg, #F3EDFB 0%, #FDF3EA 100%);
+    border-radius: 22px;
+    padding: 18px 16px 14px;
+    margin-bottom: 18px;
+    text-align: center;
+    border: 2px solid #EFE6F7;
+  }
+  .jardim-titulo { font-size: 13px; font-weight: 700; color: var(--lilas-escuro); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .flores { font-size: 30px; line-height: 1.5; min-height: 44px; word-break: break-all; }
+  .flores.vazio { font-size: 14px; color: var(--texto-suave); padding: 10px 0; }
+  .contagem { font-size: 13px; color: var(--verde-escuro); font-weight: 700; margin-top: 6px; }
+
+  .card {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 22px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 16px rgba(124,107,168,0.10);
+  }
+  .etiqueta { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pessego-forte); margin-bottom: 6px; }
+  .missao-titulo { font-size: 20px; font-weight: 800; margin-bottom: 8px; color: var(--texto); }
+  .missao-texto { font-size: 15px; line-height: 1.55; color: var(--texto-suave); margin-bottom: 16px; }
+
+  .botao {
+    display: block; width: 100%;
+    border: none; border-radius: 18px;
+    padding: 18px;
+    font-size: 17px; font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .botao:active { transform: scale(0.97); }
+  .botao-timer { background: var(--lilas); color: white; margin-bottom: 10px; }
+  .botao-timer.rodando { background: var(--lilas-escuro); }
+  .botao-feito { background: var(--verde); color: white; }
+  .botao-feito:disabled { background: #D9E8DB; color: #9DBCA1; }
+  .botao-suave { background: #F1ECF8; color: var(--lilas-escuro); font-size: 14px; padding: 12px; margin-top: 8px; }
+
+  .timer-display {
+    text-align: center;
+    font-size: 56px;
+    font-weight: 800;
+    color: var(--lilas-escuro);
+    font-variant-numeric: tabular-nums;
+    margin: 8px 0 14px;
+    display: none;
+  }
+  .timer-display.ativo { display: block; }
+  .timer-msg { text-align: center; font-size: 14px; color: var(--texto-suave); margin-bottom: 12px; display: none; }
+  .timer-msg.ativo { display: block; }
+
+  .celebracao {
+    position: fixed; inset: 0;
+    background: rgba(74,68,88,0.55);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 24px;
+  }
+  .celebracao.ativo { display: flex; }
+  .celebracao-card {
+    background: white;
+    border-radius: 26px;
+    padding: 36px 28px;
+    text-align: center;
+    max-width: 340px;
+    animation: pop 0.35s ease;
+  }
+  @keyframes pop { 0% { transform: scale(0.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .celebracao-emoji { font-size: 64px; margin-bottom: 12px; }
+  .celebracao-titulo { font-size: 22px; font-weight: 800; color: var(--verde-escuro); margin-bottom: 8px; }
+  .celebracao-texto { font-size: 15px; color: var(--texto-suave); line-height: 1.5; margin-bottom: 20px; }
+
+  .historico { margin-top: 4px; }
+  .historico-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 4px;
+    border-bottom: 1px solid #F1ECF8;
+    font-size: 14px;
+  }
+  .historico-item:last-child { border-bottom: none; }
+  .historico-data { color: var(--texto-suave); font-size: 12px; min-width: 52px; }
+  .secao-titulo { font-size: 14px; font-weight: 800; color: var(--lilas-escuro); margin: 4px 0 8px; }
+
+  .nota-rodape { text-align: center; font-size: 12.5px; color: var(--texto-suave); line-height: 1.6; margin-top: 18px; padding: 0 10px; }
+
+  .escolha-missao { display: none; }
+  .escolha-missao.ativo { display: block; }
+  .opcao {
+    border: 2px solid #F1ECF8;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 10px;
+    font-size: 14.5px;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .opcao.selecionada { border-color: var(--lilas); background: #F8F5FD; }
+  .opcao b { color: var(--lilas-escuro); }
+  input.campo {
+    width: 100%;
+    border: 2px solid #F1ECF8;
+    border-radius: 14px;
+    padding: 13px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--texto);
+    margin-bottom: 10px;
+  }
+  input.campo:focus { outline: none; border-color: var(--lilas); }
+</style>
+</head>
+<body>
+
+<h1>Nosso Jardim 🌷</h1>
+<p class="sub">Alessandra & Luiza · um passo pequeno por dia</p>
+
+<div class="jardim">
+  <div class="jardim-titulo">Jardim de vitórias</div>
+  <div class="flores vazio" id="flores">As flores aparecem aqui a cada sessão que vocês fizerem. 🌱</div>
+  <div class="contagem" id="contagem"></div>
+</div>
+
+<div class="card" id="cardMissao">
+  <div class="etiqueta" id="etiquetaDia">Missão de hoje</div>
+  <div class="missao-titulo" id="missaoTitulo"></div>
+  <div class="missao-texto" id="missaoTexto"></div>
+
+  <div class="escolha-missao" id="escolhaMissao">
+    <div class="secao-titulo">Qual vai ser a missão pequena de hoje?</div>
+    <input type="text" class="campo" id="campoMissao" placeholder="Ex: 1 questão de geografia, 3 linhas da carta...">
+  </div>
+
+  <div class="timer-display" id="timerDisplay">20:00</div>
+  <div class="timer-msg" id="timerMsg">O alarme manda. Quando tocar, acabou. 💜</div>
+
+  <button class="botao botao-timer" id="btnTimer" onclick="alternarTimer()">▶ Começar 20 minutos juntas</button>
+  <button class="botao botao-feito" id="btnFeito" onclick="marcarFeito()">🌷 Fizemos hoje!</button>
+</div>
+
+<div class="card">
+  <div class="secao-titulo">Vitórias registradas</div>
+  <div class="historico" id="historico">
+    <div style="font-size:14px; color: var(--texto-suave); padding: 8px 4px;">Ainda nenhuma, e tudo bem. A primeira flor está logo ali. 🌱</div>
+  </div>
+</div>
+
+<p class="nota-rodape">
+  Aqui só existem vitórias. Dia que não rolou não aparece, não desconta, não acumula.<br>
+  Amanhã o jardim continua exatamente de onde parou. 🤍
+</p>
+
+<div class="celebracao" id="celebracao">
+  <div class="celebracao-card">
+    <div class="celebracao-emoji" id="celebEmoji">🌷</div>
+    <div class="celebracao-titulo">Mais uma flor no jardim!</div>
+    <div class="celebracao-texto" id="celebTexto">Vocês fizeram. E fazer, hoje, era a única meta.</div>
+    <button class="botao botao-timer" onclick="fecharCelebracao()">Continuar</button>
+  </div>
+</div>
+
+<audio id="alarme" preload="auto">
+  <source src="data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU" type="audio/wav">
+</audio>
+
+<script>
+  var CHAVE = 'nossoJardimLuiza';
+  var FLORES_POOL = ['🌷','🌸','🌼','🌻','💐','🌺','🪻','🌹'];
+
+  var MISSOES_FIXAS = [
+    { titulo: 'Dia 1: Só abrir, sem fazer', texto: 'Sentar juntas na mesa por 20 minutos. Luiza lê a proposta da carta argumentativa e conta do que se trata. Conversar sobre o tema. Sem escrever nada. Quando o alarme tocar, acabou.' },
+    { titulo: 'Dia 2: O primeiro parágrafo', texto: 'Mesma mesa, mesmo alarme. Hoje Luiza escreve só o primeiro parágrafo da carta, ou as primeiras 3 linhas. Se travar, ela fala em voz alta e a mamãe anota o rascunho.' },
+    { titulo: 'Dia 3: Vídeo antes da lista', texto: 'Escolher juntas um vídeo curto (10 a 15 min) sobre prismas ou Segundo Reinado. Assistir juntas, pode ser no sofá com lanche. Depois, tentar UMA questão da lista. Só uma.' }
+  ];
+
+  var dados = carregar();
+
+  function carregar() {
+    try {
+      var raw = localStorage.getItem(CHAVE);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { vitorias: [], feitoHoje: null };
+  }
+
+  function salvar() {
+    try { localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch (e) {}
+  }
+
+  function hojeStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+
+  function dataBonita(iso) {
+    var p = iso.split('-');
+    return p[2] + '/' + p[1];
+  }
+
+  function render() {
+    var flores = document.getElementById('flores');
+    var contagem = document.getElementById('contagem');
+    var n = dados.vitorias.length;
+
+    if (n === 0) {
+      flores.className = 'flores vazio';
+      flores.textContent = 'As flores aparecem aqui a cada sessão que vocês fizerem. 🌱';
+      contagem.textContent = '';
+    } else {
+      flores.className = 'flores';
+      flores.textContent = dados.vitorias.map(function(v){ return v.flor; }).join(' ');
+      contagem.textContent = n + (n === 1 ? ' vitória no jardim' : ' vitórias no jardim');
+    }
+
+    // missao do dia
+    var diaAtual = Math.min(n, 3);
+    var etiqueta = document.getElementById('etiquetaDia');
+    var titulo = document.getElementById('missaoTitulo');
+    var texto = document.getElementById('missaoTexto');
+    var escolha = document.getElementById('escolhaMissao');
+
+    if (n < 3) {
+      var m = MISSOES_FIXAS[n];
+      etiqueta.textContent = 'Missão de hoje · ' + (n+1) + ' de 3 do plano inicial';
+      titulo.textContent = m.titulo;
+      texto.textContent = m.texto;
+      escolha.className = 'escolha-missao';
+    } else {
+      etiqueta.textContent = 'Missão livre de hoje';
+      titulo.textContent = 'Vocês escolhem 💜';
+      texto.textContent = 'O plano dos 3 dias está completo! Agora a regra continua a mesma: uma missão pequena, 20 minutos, juntas. Escrevam abaixo qual vai ser a de hoje.';
+      escolha.className = 'escolha-missao ativo';
+    }
+
+    // ja fez hoje?
+    var btnFeito = document.getElementById('btnFeito');
+    if (dados.feitoHoje === hojeStr()) {
+      btnFeito.disabled = true;
+      btnFeito.textContent = '✓ Feito hoje! Até amanhã 🤍';
+    } else {
+      btnFeito.disabled = false;
+      btnFeito.textContent = '🌷 Fizemos hoje!';
+    }
+
+    // historico
+    var hist = document.getElementById('historico');
+    if (dados.vitorias.length > 0) {
+      hist.innerHTML = '';
+      var copia = dados.vitorias.slice().reverse();
+      copia.forEach(function(v) {
+        var div = document.createElement('div');
+        div.className = 'historico-item';
+        var spanData = document.createElement('span');
+        spanData.className = 'historico-data';
+        spanData.textContent = dataBonita(v.data);
+        var spanFlor = document.createElement('span');
+        spanFlor.textContent = v.flor;
+        var spanDesc = document.createElement('span');
+        spanDesc.textContent = v.desc;
+        div.appendChild(spanData);
+        div.appendChild(spanFlor);
+        div.appendChild(spanDesc);
+        hist.appendChild(div);
+      });
+    }
+  }
+
+  // TIMER
+  var timerInterval = null;
+  var segundosRestantes = 20 * 60;
+
+  function alternarTimer() {
+    var btn = document.getElementById('btnTimer');
+    var display = document.getElementById('timerDisplay');
+    var msg = document.getElementById('timerMsg');
+
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      segundosRestantes = 20 * 60;
+      btn.textContent = '▶ Começar 20 minutos juntas';
+      btn.className = 'botao botao-timer';
+      display.className = 'timer-display';
+      msg.className = 'timer-msg';
+      return;
+    }
+
+    segundosRestantes = 20 * 60;
+    display.className = 'timer-display ativo';
+    msg.className = 'timer-msg ativo';
+    btn.textContent = '■ Parar';
+    btn.className = 'botao botao-timer rodando';
+    atualizarDisplay();
+
+    timerInterval = setInterval(function() {
+      segundosRestantes--;
+      atualizarDisplay();
+      if (segundosRestantes <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = '▶ Começar 20 minutos juntas';
+        btn.className = 'botao botao-timer';
+        tocarAlarme();
+        display.textContent = '🔔 Acabou!';
+      }
+    }, 1000);
+  }
+
+  function atualizarDisplay() {
+    var m = Math.floor(segundosRestantes / 60);
+    var s = segundosRestantes % 60;
+    document.getElementById('timerDisplay').textContent =
+      String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  }
+
+  function tocarAlarme() {
+    // vibra se o aparelho suportar
+    if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 300]);
+    // bip com Web Audio
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var agora = ctx.currentTime;
+      for (var i = 0; i < 3; i++) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.001, agora + i*0.5);
+        gain.gain.exponentialRampToValueAtTime(0.3, agora + i*0.5 + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, agora + i*0.5 + 0.4);
+        osc.start(agora + i*0.5);
+        osc.stop(agora + i*0.5 + 0.45);
+      }
+    } catch(e) {}
+  }
+
+  // MARCAR FEITO
+  var FRASES = [
+    'Vocês fizeram. E fazer, hoje, era a única meta.',
+    'Quem está paralisada não planta flor. Vocês plantaram.',
+    'Pequeno não é pouco. Pequeno é o que constrói.',
+    'O jardim só cresce. Nunca diminui. Igual a vocês.',
+    'Mais um dia em que o começo venceu o medo.'
+  ];
+
+  function marcarFeito() {
+    var n = dados.vitorias.length;
+    var desc;
+    if (n < 3) {
+      desc = MISSOES_FIXAS[n].titulo;
+    } else {
+      var campo = document.getElementById('campoMissao');
+      desc = campo.value.trim() || 'Sessão de 20 minutos juntas';
+      campo.value = '';
+    }
+    var flor = FLORES_POOL[Math.floor(Math.random() * FLORES_POOL.length)];
+    dados.vitorias.push({ data: hojeStr(), desc: desc, flor: flor });
+    dados.feitoHoje = hojeStr();
+    salvar();
+    render();
+
+    document.getElementById('celebEmoji').textContent = flor;
+    document.getElementById('celebTexto').textContent = FRASES[Math.floor(Math.random() * FRASES.length)];
+    document.getElementById('celebracao').className = 'celebracao ativo';
+  }
+
+  function fecharCelebracao() {
+    document.getElementById('celebracao').className = 'celebracao';
+  }
+
+  render();
+</script>
+
+</body>
+</html>
